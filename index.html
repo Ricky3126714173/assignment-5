@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8" />
+  <title>IDV Assignment 5 – Integrated Dashboard</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    :root {
+      --bg: #020617;
+      --bg-soft: #0b1120;
+      --panel: #020617;
+      --accent: #22c55e;
+      --accent-soft: rgba(34, 197, 94, 0.18);
+      --accent-2: #38bdf8;
+      --text: #e5e7eb;
+      --muted: #9ca3af;
+      --border-subtle: rgba(148, 163, 184, 0.35);
+      --shadow-soft: 0 18px 40px rgba(15, 23, 42, 0.9);
+      --radius-lg: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+        Roboto, sans-serif;
+      background:
+        radial-gradient(circle at 0% 0%, rgba(56, 189, 248, 0.16), transparent 55%),
+        radial-gradient(circle at 100% 100%, rgba(34, 197, 94, 0.18), transparent 55%),
+        #020617;
+      color: var(--text);
+      overflow-x: hidden; /* 禁止水平滚动条 */
+    }
+
+    .layout {
+      max-width: 1280px;
+      margin: 24px auto;
+      padding: 0 18px 32px;
+      display: grid;
+      grid-template-columns: 260px minmax(0, 1fr);
+      gap: 18px;
+    }
+
+    @media (max-width: 900px) {
+      .layout {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    /* 左侧侧边栏 */
+    .sidebar {
+      background: radial-gradient(circle at top left,
+        rgba(15, 23, 42, 0.98),
+        rgba(15, 23, 42, 0.96));
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border-subtle);
+      box-shadow: var(--shadow-soft);
+      padding: 18px 16px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+
+    .brand-title {
+      font-size: 1.05rem;
+      font-weight: 650;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      background: radial-gradient(circle at 30% 20%, #f9fafb, var(--accent-2));
+      box-shadow:
+        0 0 0 3px rgba(15, 23, 42, 1),
+        0 0 0 6px rgba(56, 189, 248, 0.35);
+    }
+
+    .brand-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .overview {
+      font-size: 0.8rem;
+      color: var(--muted);
+      line-height: 1.5;
+      border-radius: 14px;
+      padding: 10px 10px 9px;
+      background: radial-gradient(circle at top left,
+        rgba(34, 197, 94, 0.16),
+        rgba(15, 23, 42, 0.95));
+      border: 1px solid rgba(34, 197, 94, 0.45);
+    }
+
+    .overview strong {
+      color: #bbf7d0;
+    }
+
+    .section-label {
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      color: var(--muted);
+      margin-top: 6px;
+      margin-bottom: 4px;
+    }
+
+    .assignment-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .nav-item {
+      border-radius: 12px;
+      border: 1px solid rgba(51, 65, 85, 0.95);
+      background: #020617;
+      padding: 8px 10px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.18s ease-out;
+    }
+
+    .nav-item-left {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .nav-item-title {
+      font-size: 0.86rem;
+      font-weight: 520;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .badge {
+      font-size: 0.7rem;
+      padding: 1px 6px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.7);
+      color: var(--muted);
+    }
+
+    .nav-item-desc {
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .nav-item-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.9);
+    }
+
+    .nav-item.active {
+      border-color: rgba(34, 197, 94, 0.85);
+      background: radial-gradient(circle at top left,
+        rgba(34, 197, 94, 0.24),
+        #020617);
+      box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.95),
+                  0 12px 30px rgba(15, 23, 42, 0.9);
+    }
+
+    .nav-item.active .nav-item-dot {
+      background: var(--accent);
+      box-shadow: 0 0 10px rgba(34, 197, 94, 0.9);
+    }
+
+    .hint {
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    /* 右侧主区域 */
+    .main-panel {
+      border-radius: var(--radius-lg);
+      border: 1px solid rgba(30, 64, 175, 0.7);
+      background: radial-gradient(circle at top,
+        rgba(15, 23, 42, 0.98),
+        rgba(15, 23, 42, 0.98));
+      box-shadow: var(--shadow-soft);
+      padding: 14px 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-height: min(900px, 90vh);
+    }
+
+    .main-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      border-bottom: 1px solid rgba(51, 65, 85, 0.9);
+      padding-bottom: 8px;
+    }
+
+    .main-title {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .main-title h2 {
+      font-size: 1rem;
+      font-weight: 560;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+
+    .main-title small {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: flex-end;
+    }
+
+    .tag-pill {
+      font-size: 0.7rem;
+      padding: 2px 7px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.6);
+      color: var(--muted);
+      background: #020617;
+    }
+
+    .tag-pill span {
+      color: var(--accent-2);
+    }
+
+    .frame-shell {
+      position: relative;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid rgba(31, 41, 55, 0.9);
+      background: #020617;
+      flex: 1;
+      min-height: 500px;
+    }
+
+    .frame-label {
+      position: absolute;
+      top: 8px;
+      right: 10px;
+      font-size: 0.7rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.6);
+      background: rgba(15, 23, 42, 0.96);
+      color: var(--muted);
+      z-index: 2;
+    }
+
+    .frame-label span {
+      color: var(--accent);
+      font-weight: 500;
+    }
+
+    iframe {
+      width: 100%;
+      height: 100%;
+      min-height: 640px;
+      border: none;
+      display: block;
+      background: #020617;
+    }
+
+    @media (max-width: 900px) {
+      iframe {
+        min-height: 560px;
+      }
+    }
+
+    .frame-footer {
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-top: 6px;
+      text-align: right;
+    }
+
+    .frame-footer a {
+      color: var(--accent-2);
+      text-decoration: none;
+    }
+
+    .frame-footer a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <!-- 左侧：作业列表 -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-title">
+          <span class="brand-dot"></span>
+          IDV · Assignment 5
+        </div>
+        <div class="brand-sub">
+          四次作业的统一展示页 · Integrated dashboard for A1–A4
+        </div>
+      </div>
+
+      <div class="overview">
+        <strong>说明 / Overview</strong><br>
+        本页面将四个独立作业整合在一个界面，通过侧边栏切换查看。<br>
+        每个作业保持原来的布局、交互和视觉效果，只在外面套了统一的深色壳。
+      </div>
+
+      <div class="section-label">Assignments</div>
+      <div class="assignment-list">
+        <button
+          class="nav-item active"
+          data-url="https://ricky3126714173.github.io/homework/"
+          data-title-cn="作业 1：基础可视化 / 布局"
+          data-title-en="Assignment 1 – Homework Page"
+        >
+          <div class="nav-item-left">
+            <div class="nav-item-title">
+              A1 · Homework
+              <span class="badge">基础页面 / Layout</span>
+            </div>
+            <div class="nav-item-desc">
+              课程主页 / first assignment page hosted on GitHub Pages.
+            </div>
+          </div>
+          <div class="nav-item-dot"></div>
+        </button>
+
+        <button
+          class="nav-item"
+          data-url="https://ricky3126714173.github.io/IDV-assignment2/"
+          data-title-cn="作业 2：图标与 SVG"
+          data-title-en="Assignment 2 – SVG Visuals"
+        >
+          <div class="nav-item-left">
+            <div class="nav-item-title">
+              A2 · SVG View
+              <span class="badge">图形 / SVG</span>
+            </div>
+            <div class="nav-item-desc">
+              使用 SVG / 图像进行展示的第二次作业。
+            </div>
+          </div>
+          <div class="nav-item-dot"></div>
+        </button>
+
+        <button
+          class="nav-item"
+          data-url="https://ricky3126714173.github.io/assignment3-/"
+          data-title-cn="作业 3：交互图表"
+          data-title-en="Assignment 3 – Interactive Charts"
+        >
+          <div class="nav-item-left">
+            <div class="nav-item-title">
+              A3 · Charts
+              <span class="badge">交互 / Charts</span>
+            </div>
+            <div class="nav-item-desc">
+              以交互图表为主的第三次作业。
+            </div>
+          </div>
+          <div class="nav-item-dot"></div>
+        </button>
+
+        <button
+          class="nav-item"
+          data-url="https://ricky3126714173.github.io/assignment-4/"
+          data-title-cn="作业 4：综合可视化"
+          data-title-en="Assignment 4 – Combined Visualisation"
+        >
+          <div class="nav-item-left">
+            <div class="nav-item-title">
+              A4 · Combined
+              <span class="badge">综合 / Final</span>
+            </div>
+            <div class="nav-item-desc">
+              综合前面内容的可视化作业。
+            </div>
+          </div>
+          <div class="nav-item-dot"></div>
+        </button>
+      </div>
+
+      <div class="hint">
+        小提示：如果内嵌页面加载不出来，可以点击右下角链接在新标签页打开。
+      </div>
+    </aside>
+
+    <!-- 右侧：iframe 主显示区 -->
+    <section class="main-panel">
+      <div class="main-header">
+        <div class="main-title">
+          <h2 id="panel-title-cn">作业 1：基础可视化 / 布局</h2>
+          <small id="panel-title-en">Assignment 1 – Homework Page</small>
+        </div>
+        <div class="tag-row">
+          <span class="tag-pill"><span>View</span> · Embedded page</span>
+          <span class="tag-pill">All interactions from original site preserved</span>
+        </div>
+      </div>
+
+      <div class="frame-shell">
+        <div class="frame-label">
+          当前页面: <span id="current-label">A1</span>
+        </div>
+        <iframe
+          id="assignment-frame"
+          src="https://ricky3126714173.github.io/homework/"
+          title="Assignment frame"
+        ></iframe>
+      </div>
+
+      <div class="frame-footer">
+        如果内嵌视图有问题，可直接访问：
+        <a
+          id="direct-link"
+          href="https://ricky3126714173.github.io/homework/"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          打开当前作业页面
+        </a>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const navItems = document.querySelectorAll('.nav-item');
+    const frame = document.getElementById('assignment-frame');
+    const titleCn = document.getElementById('panel-title-cn');
+    const titleEn = document.getElementById('panel-title-en');
+    const currentLabel = document.getElementById('current-label');
+    const directLink = document.getElementById('direct-link');
+
+    navItems.forEach((item, index) => {
+      item.addEventListener('click', () => {
+        // 切换 active 状态
+        navItems.forEach(i => i.classList.remove('active'));
+        item.classList.add('active');
+
+        const url = item.getAttribute('data-url');
+        const cn = item.getAttribute('data-title-cn');
+        const en = item.getAttribute('data-title-en');
+
+        frame.src = url;
+        titleCn.textContent = cn;
+        titleEn.textContent = en;
+        currentLabel.textContent = 'A' + (index + 1);
+        directLink.href = url;
+      });
+    });
+  </script>
+</body>
+</html>
